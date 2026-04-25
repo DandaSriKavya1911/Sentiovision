@@ -1,0 +1,10 @@
+version: "3.9"
+
+services:
+  sentiovision:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./models:/app/models   # persist downloaded model
+    restart: unless-stopped

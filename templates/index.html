@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SentioVision – Read Every Emotion</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <!-- ── Navbar ─────────────────────────────────────────────────────────── -->
+  <nav class="navbar">
+    <a class="brand" href="/">
+      <span class="brand-sentio">Sentio</span><span class="brand-vision">Vision</span>
+    </a>
+    <div class="nav-links">
+      <span class="version-badge">v2.0</span>
+      <a href="#demo" class="nav-link active">Demo</a>
+      <a href="https://github.com/DandaSriKavya1911/Sentiovision" target="_blank" class="nav-link">GitHub</a>
+      <a href="/api/status" target="_blank" class="nav-link">API Docs</a>
+    </div>
+  </nav>
+
+  <!-- ── Hero ──────────────────────────────────────────────────────────── -->
+  <section class="hero">
+    <div class="hero-label">— DEEP LEARNING · COMPUTER VISION —</div>
+    <h1 class="hero-title">
+      <span class="line-white">Read Every</span><br />
+      <span class="line-accent">Emotion</span>
+    </h1>
+    <p class="hero-sub">
+      Real-time facial emotion detection system powered by a<br />
+      VGG16 + CNN architecture trained on FER2013.
+    </p>
+    <div class="tech-pills">
+      <span class="pill active">VGG16 + CNN</span>
+      <span class="pill">7 Emotions</span>
+      <span class="pill">FER2013</span>
+      <span class="pill">OpenCV</span>
+      <span class="pill">TensorFlow 2</span>
+      <span class="pill">FastAPI</span>
+    </div>
+  </section>
+
+  <!-- ── Mode Toggle ───────────────────────────────────────────────────── -->
+  <div class="mode-toggle" id="modeToggle">
+    <button class="mode-btn active" id="btnCamera" onclick="switchMode('camera')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M1.05 12H3M21 12h1.95M12 1.05V3M12 21v1.95M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+      Live Camera
+    </button>
+    <button class="mode-btn" id="btnUpload" onclick="switchMode('upload')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+      Upload Image
+    </button>
+  </div>
+
+  <!-- ── Main Content ──────────────────────────────────────────────────── -->
+  <section class="main-content" id="demo">
+    <!-- Feed Panel -->
+    <div class="feed-panel">
+      <div class="panel-header">
+        <span class="panel-dot"></span>
+        <span class="panel-title">LIVE FEED</span>
+        <span class="fps-display" id="fpsDisplay">— fps</span>
+      </div>
+
+      <!-- Camera Mode -->
+      <div class="feed-container" id="cameraContainer">
+        <video id="videoEl" autoplay muted playsinline></video>
+        <canvas id="overlayCanvas"></canvas>
+
+        <!-- No-face overlay -->
+        <div class="no-face-overlay" id="noFaceOverlay" style="display:none">
+          <div class="no-face-icon">👁</div>
+          <div class="no-face-text">No face detected</div>
+          <div class="no-face-sub">Position your face in the frame</div>
+        </div>
+
+        <!-- Model loading overlay -->
+        <div class="loading-overlay" id="loadingOverlay" style="display:none">
+          <div class="spinner"></div>
+          <div>Loading model…</div>
+        </div>
+      </div>
+
+      <!-- Upload Mode -->
+      <div class="upload-container" id="uploadContainer" style="display:none">
+        <div class="upload-drop-zone" id="dropZone">
+          <div class="upload-icon">📁</div>
+          <div class="upload-text">Drag & drop or click to upload</div>
+          <div class="upload-sub">Supports JPEG, PNG, WEBP</div>
+          <input type="file" id="fileInput" accept="image/*" hidden />
+        </div>
+        <div class="upload-preview" id="uploadPreview" style="display:none">
+          <img id="uploadedImg" alt="Uploaded" />
+          <canvas id="uploadCanvas"></canvas>
+        </div>
+      </div>
+
+      <!-- Controls bar -->
+      <div class="feed-controls">
+        <button class="ctrl-btn primary" id="cameraBtn" onclick="toggleCamera()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/></svg>
+          Start Camera
+        </button>
+        <span class="ctrl-spacer"></span>
+        <span class="ping-indicator" id="pingIndicator">
+          <span class="ping-dot" id="pingDot"></span>
+          <span id="pingLabel">Offline</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Analysis Panel -->
+    <div class="analysis-panel">
+      <div class="panel-header">
+        <span class="panel-title">ANALYSIS</span>
+      </div>
+
+      <!-- Model badge -->
+      <div class="model-badge">
+        <span class="model-icon">🧠</span>
+        <div>
+          <div class="model-name">VGG16 + CNN <span class="model-tag">7-class FER2013</span></div>
+          <div class="model-sub">Haar cascade face detection</div>
+        </div>
+      </div>
+
+      <!-- Emotion display -->
+      <div class="emotion-display" id="emotionDisplay">
+        <div class="emotion-emoji" id="emotionEmoji">😐</div>
+        <div class="emotion-name" id="emotionName">Neutral</div>
+        <div class="emotion-conf" id="emotionConf">—% confidence</div>
+      </div>
+
+      <!-- Probability bars -->
+      <div class="prob-bars" id="probBars">
+        <!-- filled by JS -->
+      </div>
+
+      <!-- Stats row -->
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-value" id="statFaces">0</div>
+          <div class="stat-label">Faces detected</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" id="statFrames">0</div>
+          <div class="stat-label">Frames proc.</div>
+        </div>
+      </div>
+
+      <!-- Recent emotions -->
+      <div class="recent-section">
+        <div class="recent-label">RECENT EMOTIONS</div>
+        <div class="recent-emojis" id="recentEmojis">
+          <!-- filled by JS -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Footer ─────────────────────────────────────────────────────────── -->
+  <footer class="site-footer">
+    Built with <strong>FastAPI</strong> · <strong>TensorFlow</strong> · <strong>OpenCV</strong>
+    &nbsp;·&nbsp;
+    <a href="https://github.com/DandaSriKavya1911/Sentiovision" target="_blank" class="footer-link">View source on GitHub</a>
+  </footer>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
